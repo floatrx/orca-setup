@@ -1,3 +1,4 @@
+import { GetOrca } from "@/components/ui/get-orca";
 import { Kbd } from "@/components/ui/kbd";
 
 const STACK = ["Orca 1.4", "Claude Code", "Hammerspoon", "macOS"];
@@ -18,7 +19,8 @@ export const IntroSlide = () => (
         </li>
       ))}
     </ul>
-    <div className="mt-12 hidden max-w-xl items-center gap-3 rounded-lg border border-line-strong bg-panel px-4 py-3 md:flex">
+    <GetOrca className="mt-8" />
+    <div className="mt-10 hidden max-w-xl items-center gap-3 rounded-lg border border-line-strong bg-panel px-4 py-3 md:flex">
       <span className="font-mono text-[13px] text-ink-faint">
         Next: <span className="text-ansi-yellow">`start the tour`</span>
       </span>

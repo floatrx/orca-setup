@@ -1,5 +1,6 @@
 import { SlideFrame } from "@/components/slide/slide-frame";
 import { ExternalLink } from "@/components/ui/external-link";
+import { GetOrca } from "@/components/ui/get-orca";
 import type { SlideProps } from "./slide.types";
 
 interface OrcaFeature {
@@ -60,5 +61,6 @@ export const OrcaSlide = ({ index }: SlideProps) => (
         </li>
       ))}
     </ul>
+    <GetOrca className="mt-8" />
   </SlideFrame>
 );

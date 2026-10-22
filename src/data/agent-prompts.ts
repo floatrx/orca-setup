@@ -1,3 +1,5 @@
+import { ORCA_BREW_INSTALL } from "./orca-links";
+
 /** Placeholder replaced with the site origin at copy time, so prompts link to the live files. */
 export const SITE_PLACEHOLDER = "{{SITE}}";
 
@@ -16,7 +18,7 @@ export const AGENT_PROMPTS: AgentPrompt[] = [
     summary: "Hook, Hammerspoon config, settings.json entry, CLAUDE.md rule — with diffs before writes.",
     prompt: `Set up the Claude Code × Orca "Next" prefill on this Mac.
 
-1. Run \`brew install --cask hammerspoon\` unless /Applications/Hammerspoon.app exists.
+1. Run \`${ORCA_BREW_INSTALL}\` unless /Applications/Orca.app exists (use the full tap path — the bare "orca" cask is a different app), and \`brew install --cask hammerspoon\` unless /Applications/Hammerspoon.app exists.
 2. Download ${SITE_PLACEHOLDER}/files/next-prefill.sh to ~/.claude/hooks/next-prefill.sh and make it executable.
 3. Download ${SITE_PLACEHOLDER}/files/init.lua to ~/.hammerspoon/init.lua. If that file already exists, merge the new code into it instead of overwriting, and show me the diff first.
 4. Register the hook in ~/.claude/settings.json under hooks.Stop, as in ${SITE_PLACEHOLDER}/files/settings-hook.json. Keep every existing hook. Show me the diff before you write.

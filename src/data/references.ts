@@ -1,3 +1,5 @@
+import { ORCA_LINKS } from "./orca-links";
+
 export interface Reference {
   label: string;
   href: string;
@@ -13,7 +15,9 @@ export const REFERENCE_GROUPS: ReferenceGroup[] = [
   {
     title: "Orca",
     links: [
-      { label: "stablyai/orca", href: "https://github.com/stablyai/orca", note: "Source and releases" },
+      { label: "Download", href: ORCA_LINKS.download, note: "macOS, Windows, Linux — or the Homebrew tap" },
+      { label: "onorca.dev", href: ORCA_LINKS.site, note: "Official site" },
+      { label: "stablyai/orca", href: ORCA_LINKS.source, note: "Source and releases" },
       { label: "Worktrees", href: "https://www.onorca.dev/docs/model/worktrees", note: "One workspace per task" },
       { label: "Supported agents", href: "https://www.onorca.dev/docs/agents/supported", note: "Claude Code, Codex and more" },
       { label: "Terminal", href: "https://www.onorca.dev/docs/terminal", note: "Panes, themes, TUI agents" },

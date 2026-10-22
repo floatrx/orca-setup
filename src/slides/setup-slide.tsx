@@ -3,6 +3,7 @@ import { CodeBlock } from "@/components/code/code-block";
 import { SetupStep } from "@/components/setup/setup-step";
 import { SlideFrame } from "@/components/slide/slide-frame";
 import { InlineCode } from "@/components/ui/inline-code";
+import { ORCA_BREW_INSTALL } from "@/data/orca-links";
 import type { CodeLanguage } from "@/lib/highlight";
 import { readPublicFile } from "@/lib/read-public-file";
 import type { SlideProps } from "./slide.types";
@@ -23,9 +24,14 @@ tail -f ~/.claude/hooks/next-prefill.log`;
 
 const SETUP_STEPS: SetupStepData[] = [
   {
-    title: "Install Hammerspoon",
-    description: "The macOS automation app that catches → and writes into Orca's composer.",
-    code: "brew install --cask hammerspoon",
+    title: "Install Orca and Hammerspoon",
+    description: (
+      <>
+        Orca comes from its own tap — the bare <InlineCode>orca</InlineCode> cask is an unrelated app. Hammerspoon
+        catches → and writes into Orca&apos;s composer.
+      </>
+    ),
+    code: `${ORCA_BREW_INSTALL}\nbrew install --cask hammerspoon`,
     lang: "bash",
     codeTitle: "terminal",
   },
