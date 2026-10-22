@@ -1,5 +1,7 @@
 # orca-setup
 
+**Live:** https://orca-setup.vercel.app — every push to `main` deploys there.
+
 A slide deck about my [Orca](https://github.com/stablyai/orca) setup: the iTerm2 Default theme
 (copy or download the Warp-format YAML), a chat that matches the terminal, and the **Next prefill** —
 Claude Code's suggested next prompt, inserted with **→** — with a live demo, setup steps, agent prompts,
