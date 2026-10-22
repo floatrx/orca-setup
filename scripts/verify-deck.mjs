@@ -21,7 +21,7 @@ page.on("console", (message) => message.type() === "error" && errors.push(messag
 
 for (const id of SLIDE_IDS) {
   await page.goto(`${BASE}/#${id}`);
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(800);
   const visible = await page.locator(`section#${id}`).isVisible();
   const othersHidden = await page.locator("main > section:visible").count();
   check(`slide #${id} alone on screen`, visible && othersHidden === 1, `${othersHidden} visible`);
@@ -99,20 +99,19 @@ const phone = await mobile.newPage();
 await phone.goto(`${BASE}/`);
 await phone.waitForTimeout(300);
 const hashOf = (target) => target.evaluate(() => location.hash);
-/* Dispatches a one-finger horizontal swipe that starts at the middle of `selector`. */
-const swipe = (selector, deltaX) =>
-  phone.evaluate(
-    ([targetSelector, distance]) => {
-      const target = document.querySelector(targetSelector);
-      const box = target.getBoundingClientRect();
-      const x = box.left + box.width / 2;
-      const y = box.top + Math.min(box.height / 2, 200);
-      const touchAt = (clientX) => new Touch({ identifier: 1, target, clientX, clientY: y });
-      target.dispatchEvent(new TouchEvent("touchstart", { touches: [touchAt(x)], changedTouches: [touchAt(x)], bubbles: true }));
-      target.dispatchEvent(new TouchEvent("touchend", { touches: [], changedTouches: [touchAt(x + distance)], bubbles: true }));
-    },
-    [selector, deltaX],
-  );
+const touch = await mobile.newCDPSession(phone);
+/* A real one-finger horizontal swipe (touchstart → 10 moves → touchend) from the middle of `selector`. */
+const swipe = async (selector, deltaX) => {
+  const box = await phone.locator(selector).first().boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + Math.min(box.height / 2, 200);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  for (let step = 1; step <= 10; step += 1) {
+    await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + (deltaX * step) / 10, y }] });
+  }
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await phone.waitForTimeout(500);
+};
 
 const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check("mobile 390: no horizontal scroll", overflow <= 0, `${overflow}px overflow`);
@@ -141,7 +140,7 @@ check(
 );
 for (const id of ["intro", "theme", "next", "setup"]) {
   await phone.goto(`${BASE}/#${id}`);
-  await phone.waitForTimeout(250);
+  await phone.waitForTimeout(800);
   await phone.screenshot({ path: `${OUT}/mobile-${id}.png` });
 }
 
