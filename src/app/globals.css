@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+
+  --color-canvas: #000000;
+  --color-panel: #0a0a0c;
+  --color-panel-raised: #111114;
+  --color-line: #1f1f23;
+  --color-line-strong: #2e2e34;
+  --color-ink: #f2f2f2;
+  --color-ink-muted: #a1a1a8;
+  --color-ink-faint: #686868;
+
+  --color-ansi-red: #ff6e67;
+  --color-ansi-green: #5ffa68;
+  --color-ansi-yellow: #fffc67;
+  --color-ansi-blue: #6871ff;
+  --color-ansi-magenta: #ff77ff;
+  --color-ansi-cyan: #60fdff;
+
+  --animate-badge: badge 0.9s ease-out forwards;
+  --animate-blink: blink 1.1s steps(1) infinite;
+
+  @keyframes badge {
+    0% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    15%,
+    70% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+html {
+  background: var(--color-canvas);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-ansi-blue) 45%, transparent);
+}
+
+.shiki {
+  background: transparent !important;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.shiki code {
+  counter-reset: line;
+}
