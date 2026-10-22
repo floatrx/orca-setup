@@ -1,5 +1,6 @@
 import { Kbd } from "@/components/ui/kbd";
 import { NavButton } from "./nav-button";
+import { SlideDots } from "./slide-dots";
 
 interface Props {
   activeIndex: number;
@@ -7,27 +8,35 @@ interface Props {
   onNavigate: (index: number) => void;
 }
 
-/** Bottom bar on wide screens: progress, previous / next, and the keyboard hint. */
+/** Bottom bar: slide dots between previous / next; the keyboard hint on wide screens. */
 export const DeckFooter = ({ activeIndex, lastIndex, onNavigate }: Props) => (
-  <footer className="sticky bottom-0 z-20 hidden border-t border-line bg-canvas/85 backdrop-blur md:block">
-    <div className="h-px bg-line">
-      <div
-        className="h-px bg-ansi-green transition-[width] duration-300"
-        style={{ width: `${(activeIndex / Math.max(1, lastIndex)) * 100}%` }}
-      />
-    </div>
-    <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-10">
-      <p className="font-mono text-[11px] text-ink-faint">
-        <Kbd>←</Kbd> <Kbd>→</Kbd> to navigate · arrows type normally inside text fields
+  <footer className="sticky bottom-0 z-20 border-t border-line bg-canvas/85 backdrop-blur">
+    <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 md:h-14 md:px-10">
+      <p className="order-1 hidden font-mono text-[11px] text-ink-faint lg:block">
+        <Kbd>←</Kbd> <Kbd>→</Kbd> to navigate
       </p>
-      <div className="ml-auto flex gap-2">
-        <NavButton disabled={activeIndex === 0} onClick={() => onNavigate(activeIndex - 1)}>
-          ← Prev
-        </NavButton>
-        <NavButton disabled={activeIndex === lastIndex} onClick={() => onNavigate(activeIndex + 1)}>
-          Next →
-        </NavButton>
-      </div>
+      <NavButton
+        disabled={activeIndex === 0}
+        onClick={() => onNavigate(activeIndex - 1)}
+        aria-label="Previous slide"
+        className="order-1 md:order-3"
+      >
+        ←<span className="hidden md:inline"> Prev</span>
+      </NavButton>
+      <SlideDots
+        count={lastIndex + 1}
+        activeIndex={activeIndex}
+        onNavigate={onNavigate}
+        className="order-2 mx-auto"
+      />
+      <NavButton
+        disabled={activeIndex === lastIndex}
+        onClick={() => onNavigate(activeIndex + 1)}
+        aria-label="Next slide"
+        className="order-3 md:order-4"
+      >
+        <span className="hidden md:inline">Next </span>→
+      </NavButton>
     </div>
   </footer>
 );

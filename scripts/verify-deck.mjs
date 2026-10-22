@@ -29,6 +29,17 @@ for (const id of SLIDE_IDS) {
 }
 
 await page.goto(`${BASE}/#intro`);
+const download = page.locator("section#intro").getByRole("link", { name: /Download Orca/ });
+check(
+  "intro: Download Orca opens the official page in a new tab",
+  (await download.getAttribute("href")) === "https://www.onorca.dev/download" &&
+    (await download.getAttribute("target")) === "_blank",
+);
+await page.locator("section#intro").getByRole("button", { name: "Copy" }).click();
+check(
+  "intro: Copy puts the Homebrew command on the clipboard",
+  (await page.evaluate(() => navigator.clipboard.readText())) === "brew install --cask stablyai/orca/orca",
+);
 await page.keyboard.press("ArrowRight");
 check("→ moves to the next slide", (await page.evaluate(() => location.hash)) === "#orca");
 await page.keyboard.press("ArrowLeft");
@@ -87,12 +98,51 @@ const mobile = await browser.newContext({ viewport: { width: 390, height: 844 },
 const phone = await mobile.newPage();
 await phone.goto(`${BASE}/`);
 await phone.waitForTimeout(300);
+const hashOf = (target) => target.evaluate(() => location.hash);
+/* Dispatches a one-finger horizontal swipe that starts at the middle of `selector`. */
+const swipe = (selector, deltaX) =>
+  phone.evaluate(
+    ([targetSelector, distance]) => {
+      const target = document.querySelector(targetSelector);
+      const box = target.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + Math.min(box.height / 2, 200);
+      const touchAt = (clientX) => new Touch({ identifier: 1, target, clientX, clientY: y });
+      target.dispatchEvent(new TouchEvent("touchstart", { touches: [touchAt(x)], changedTouches: [touchAt(x)], bubbles: true }));
+      target.dispatchEvent(new TouchEvent("touchend", { touches: [], changedTouches: [touchAt(x + distance)], bubbles: true }));
+    },
+    [selector, deltaX],
+  );
+
 const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check("mobile 390: no horizontal scroll", overflow <= 0, `${overflow}px overflow`);
-check("mobile: all slides stacked", (await phone.locator("main > section:visible").count()) === SLIDE_IDS.length);
-await phone.screenshot({ path: `${OUT}/mobile-full.png`, fullPage: true });
-for (const id of ["intro", "theme", "next"]) {
-  await phone.locator(`section#${id}`).screenshot({ path: `${OUT}/mobile-${id}.png` });
+check("mobile: one slide at a time", (await phone.locator("main > section:visible").count()) === 1);
+check("mobile: a dot per slide", (await phone.getByRole("button", { name: /^Slide \d+$/ }).count()) === SLIDE_IDS.length);
+await swipe("section#intro h1", -120);
+check("mobile: swipe left opens the next slide", (await hashOf(phone)) === "#orca");
+await swipe("section#orca h2", 120);
+check("mobile: swipe right goes back", (await hashOf(phone)) === "#intro");
+await phone.getByRole("button", { name: "Slide 3" }).click();
+check("mobile: tapping a dot opens its slide", (await hashOf(phone)) === "#theme");
+await phone.getByRole("button", { name: "Slide 8" }).click();
+await phone.locator("section#setup").waitFor();
+const hasProbe = await phone.evaluate(() => {
+  const scroller = [...document.querySelectorAll("section#setup figure > div")].find(
+    (element) => element.scrollWidth > element.clientWidth,
+  );
+  if (scroller) scroller.id = "swipe-probe";
+  return !!scroller;
+});
+if (hasProbe) await swipe("#swipe-probe", -120);
+check(
+  "mobile: swiping inside a sideways-scrolling code block does not change slide",
+  hasProbe && (await hashOf(phone)) === "#setup",
+  hasProbe ? "" : "no overflowing code block found",
+);
+for (const id of ["intro", "theme", "next", "setup"]) {
+  await phone.goto(`${BASE}/#${id}`);
+  await phone.waitForTimeout(250);
+  await phone.screenshot({ path: `${OUT}/mobile-${id}.png` });
 }
 
 await browser.close();

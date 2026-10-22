@@ -31,8 +31,11 @@ export const DeckHeader = ({ slides, activeIndex }: Props) => (
           </a>
         ))}
       </nav>
-      <p className="ml-auto hidden shrink-0 font-mono text-xs text-ink-muted md:block">
-        <span className="text-ink">{formatPosition(activeIndex)}</span> / {formatPosition(slides.length - 1)}
+      <p className="ml-auto flex min-w-0 shrink items-center gap-2 font-mono text-xs text-ink-muted">
+        <span className="truncate text-ink lg:hidden">{slides[activeIndex].title}</span>
+        <span className="shrink-0">
+          <span className="text-ink">{formatPosition(activeIndex)}</span> / {formatPosition(slides.length - 1)}
+        </span>
       </p>
     </div>
   </header>
